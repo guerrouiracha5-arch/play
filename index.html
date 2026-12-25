@@ -34,6 +34,39 @@
     padding: 20px 14px 36px;
     display: flex;
     justify-content: center;
+    overflow-x: hidden;
+  }
+
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 999;
+  }
+
+  .sparkle {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 14px;
+    border-radius: 3px;
+    opacity: 0.95;
+    animation: fall var(--dur, 2.2s) linear forwards;
+  }
+
+  @keyframes fall {
+    0% {
+      transform: translateY(-20px) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(105vh) rotate(var(--rot, 540deg)) scale(0.8);
+      opacity: 0;
+    }
   }
 
   .lab-shell {
@@ -42,6 +75,8 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+    position: relative;
+    z-index: 1;
   }
 
   .hero {
@@ -229,10 +264,10 @@
   .outcome-pill {
     display: inline-block;
     margin-top: 8px;
-    padding: 5px 16px;
+    padding: 6px 18px;
     border-radius: 999px;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 800;
     background: var(--gold-soft);
     color: #92400e;
   }
@@ -263,6 +298,7 @@
 </style>
 </head>
 <body>
+<div class="confetti-layer" id="confetti"></div>
 <main class="lab-shell">
   <header class="hero">
     <span class="badge">⚙️ Engineering Thinking Lab</span>
@@ -305,11 +341,11 @@
       <div class="num" id="scoreRobot">0</div>
     </div>
     <div class="score-box you">
-      <div class="label">You</div>
+      <div class="label">فوز</div>
       <div class="num" id="scoreYou">0</div>
     </div>
     <div class="score-box draw">
-      <div class="label">Draw</div>
+      <div class="label">تعادل</div>
       <div class="num" id="scoreDraw">0</div>
     </div>
   </section>
@@ -334,6 +370,27 @@ function renderScores() {
   $("scoreRobot").textContent = score.robot;
   $("scoreYou").textContent = score.you;
   $("scoreDraw").textContent = score.draw;
+}
+
+function launchSparkles() {
+  const layer = $("confetti");
+  const colors = ["#10b981", "#f59e0b", "#e06d53", "#38bdf8", "#f472b6", "#fde047"];
+  for (let i = 0; i < 42; i++) {
+    const p = document.createElement("div");
+    p.className = "sparkle";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.setProperty("--dur", (1.6 + Math.random() * 1.4).toFixed(2) + "s");
+    p.style.setProperty("--rot", (360 + Math.floor(Math.random() * 540)) + "deg");
+    p.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
+    if (i % 3 === 0) {
+      p.style.borderRadius = "50%";
+      p.style.width = "10px";
+      p.style.height = "10px";
+    }
+    layer.appendChild(p);
+    setTimeout(() => p.remove(), 3400);
+  }
 }
 
 async function init() {
@@ -371,7 +428,7 @@ function guess(k) {
 
 async function play() {
   busy = true;
-  $("visionTag").textContent = "Moving Servo…";
+  $("visionTag").textContent = "Playing…";
   $("outcome").className = "outcome-pill";
   $("camCard").classList.remove("win-flash");
 
@@ -418,16 +475,17 @@ async function play() {
     history.push(you);
     if (robot === you) {
       score.draw++;
-      $("outcome").textContent = "It's a Draw! Try another round";
+      $("outcome").textContent = "تعادل! 🤝";
     } else if (robot === (you + 1) % 3) {
       score.robot++;
       $("outcome").textContent = "Robot Wins — Switch up your pattern!";
       $("outcome").className = "outcome-pill lose";
     } else {
       score.you++;
-      $("outcome").textContent = "Nice! You outsmarted the robot 🎉";
+      $("outcome").textContent = "فوز! 🎉";
       $("outcome").className = "outcome-pill win";
       $("camCard").classList.add("win-flash");
+      launchSparkles();
       setTimeout(() => $("camCard").classList.remove("win-flash"), 900);
     }
     renderScores();
