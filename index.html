@@ -1,72 +1,75 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر التفكير الهندسي — روبوت حجر ورقة مقص</title>
+<title>Engineering Thinking Lab — Rock Paper Scissors Robot</title>
 <style>
   :root {
-    --bg: #0b1320;
-    --panel: #132033;
-    --panel-2: #192b44;
-    --ink: #f4f7fb;
-    --muted: #9fb2c8;
+    --bg: #f6fbff;
+    --card: #ffffff;
+    --ink: #132238;
+    --muted: #5b6d82;
     --emerald: #10b981;
-    --gold: #e0a94f;
-    --terracotta: #d97757;
-    --border: rgba(255, 255, 255, 0.12);
+    --emerald-soft: #d1fae5;
+    --gold: #f59e0b;
+    --gold-soft: #fef3c7;
+    --terracotta: #e06d53;
+    --terracotta-soft: #ffe4dc;
+    --border: #e2ebf5;
   }
 
   * { box-sizing: border-box; }
 
   body {
-    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 40%),
-      radial-gradient(circle at 85% 15%, rgba(224, 169, 79, 0.16), transparent 42%),
+      radial-gradient(circle at 12% 12%, rgba(16, 185, 129, 0.16), transparent 38%),
+      radial-gradient(circle at 88% 10%, rgba(245, 158, 11, 0.18), transparent 40%),
+      radial-gradient(circle at 50% 95%, rgba(224, 109, 83, 0.14), transparent 45%),
       var(--bg);
     color: var(--ink);
     margin: 0;
     min-height: 100vh;
-    padding: 18px 14px 32px;
+    padding: 20px 14px 36px;
     display: flex;
     justify-content: center;
   }
 
   .lab-shell {
     width: 100%;
-    max-width: 540px;
+    max-width: 560px;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
   .hero {
-    background: linear-gradient(135deg, var(--panel), var(--panel-2));
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 16px 18px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 18px 20px;
     text-align: center;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 28px rgba(19, 34, 56, 0.08);
   }
 
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(16, 185, 129, 0.16);
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    padding: 4px 12px;
+    background: var(--emerald-soft);
+    color: #065f46;
+    padding: 5px 14px;
     border-radius: 999px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   h1 {
     margin: 10px 0 4px;
-    font-size: 24px;
-    letter-spacing: -0.2px;
+    font-size: 27px;
+    letter-spacing: -0.3px;
+    color: var(--ink);
   }
 
   .subtitle {
@@ -86,59 +89,72 @@
   button#usb {
     font-size: 16px;
     font-weight: 700;
-    padding: 11px 20px;
-    border-radius: 12px;
+    padding: 11px 22px;
+    border-radius: 14px;
     border: none;
     cursor: pointer;
     background: linear-gradient(135deg, var(--gold), var(--terracotta));
-    color: #0b1320;
-    box-shadow: 0 6px 18px rgba(217, 119, 87, 0.35);
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(224, 109, 83, 0.32);
     transition: transform 0.15s ease, filter 0.15s ease;
   }
 
-  button#usb:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  button#usb:hover { filter: brightness(1.05); transform: translateY(-1px); }
   button#usb.connected {
-    background: linear-gradient(135deg, #34d399, #059669);
-    color: #062118;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 8px 18px rgba(16, 185, 129, 0.3);
   }
 
   .status-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 14px;
-    border-radius: 12px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    padding: 9px 15px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 2px solid var(--border);
     font-size: 14px;
+    font-weight: 600;
     color: var(--muted);
   }
 
   .dot {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: #f59e0b;
   }
 
-  .status-pill.live .dot { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+  .status-pill.live .dot {
+    background: var(--emerald);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+  }
 
   .cam-card {
-    position: relative;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 22px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
     padding: 12px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 14px 34px rgba(19, 34, 56, 0.08);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .cam-card.hand-live {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.18), 0 14px 34px rgba(19, 34, 56, 0.08);
+  }
+
+  .cam-card.win-flash {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.32), 0 14px 34px rgba(245, 158, 11, 0.2);
   }
 
   .cam-frame {
     position: relative;
-    border-radius: 16px;
+    border-radius: 18px;
     overflow: hidden;
-    background: #060b13;
+    background: #0f172a;
     aspect-ratio: 4 / 3;
-    border: 2px solid rgba(224, 169, 79, 0.28);
   }
 
   video {
@@ -151,28 +167,29 @@
 
   .corner {
     position: absolute;
-    width: 22px;
-    height: 22px;
-    border-color: var(--gold);
+    width: 24px;
+    height: 24px;
+    border-color: #fde68a;
     pointer-events: none;
-    opacity: 0.85;
   }
-  .corner.tl { top: 10px; right: 10px; border-top: 3px solid; border-right: 3px solid; border-top-right-radius: 6px; }
-  .corner.tr { top: 10px; left: 10px; border-top: 3px solid; border-left: 3px solid; border-top-left-radius: 6px; }
-  .corner.bl { bottom: 10px; right: 10px; border-bottom: 3px solid; border-right: 3px solid; border-bottom-right-radius: 6px; }
-  .corner.br { bottom: 10px; left: 10px; border-bottom: 3px solid; border-left: 3px solid; border-bottom-left-radius: 6px; }
+  .corner.tl { top: 12px; left: 12px; border-top: 4px solid; border-left: 4px solid; border-top-left-radius: 8px; }
+  .corner.tr { top: 12px; right: 12px; border-top: 4px solid; border-right: 4px solid; border-top-right-radius: 8px; }
+  .corner.bl { bottom: 12px; left: 12px; border-bottom: 4px solid; border-left: 4px solid; border-bottom-left-radius: 8px; }
+  .corner.br { bottom: 12px; right: 12px; border-bottom: 4px solid; border-right: 4px solid; border-bottom-right-radius: 8px; }
 
   .vision-tag {
     position: absolute;
     top: 12px;
-    right: 12px;
-    background: rgba(11, 19, 32, 0.78);
-    backdrop-filter: blur(6px);
-    border: 1px solid var(--border);
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.92);
     color: var(--ink);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    white-space: nowrap;
   }
 
   .sign-legend {
@@ -183,40 +200,45 @@
   }
 
   .legend-item {
-    background: rgba(255, 255, 255, 0.04);
+    background: #f8fbff;
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 7px 6px;
+    padding: 8px 6px;
     text-align: center;
     font-size: 13px;
+    font-weight: 600;
     color: var(--muted);
   }
 
   .stage-banner {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 18px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
     padding: 16px;
     text-align: center;
+    box-shadow: 0 10px 24px rgba(19, 34, 56, 0.06);
   }
 
   #msg {
-    font-size: 26px;
+    font-size: 23px;
     font-weight: 800;
-    min-height: 40px;
+    min-height: 34px;
     line-height: 1.3;
   }
 
   .outcome-pill {
     display: inline-block;
     margin-top: 8px;
-    padding: 4px 14px;
+    padding: 5px 16px;
     border-radius: 999px;
     font-size: 14px;
     font-weight: 700;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--gold);
+    background: var(--gold-soft);
+    color: #92400e;
   }
+
+  .outcome-pill.win { background: var(--emerald-soft); color: #065f46; }
+  .outcome-pill.lose { background: var(--terracotta-soft); color: #9a3412; }
 
   .scoreboard {
     display: grid;
@@ -225,68 +247,69 @@
   }
 
   .score-box {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
     padding: 12px 10px;
     text-align: center;
+    box-shadow: 0 8px 20px rgba(19, 34, 56, 0.05);
   }
 
-  .score-box .label { font-size: 13px; color: var(--muted); }
-  .score-box .num { font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .score-box .label { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .score-box .num { font-size: 28px; font-weight: 800; margin-top: 2px; }
   .score-box.robot .num { color: var(--terracotta); }
-  .score-box.you .num { color: #34d399; }
+  .score-box.you .num { color: var(--emerald); }
   .score-box.draw .num { color: var(--gold); }
 </style>
 </head>
 <body>
 <main class="lab-shell">
   <header class="hero">
-    <span class="badge">⚙️ مختبر التفكير الهندسي • مرحباً بالصنّاع</span>
-    <h1>تحدّي حجر • ورقة • مقص</h1>
-    <p class="subtitle">اربط الأردوينو ثم أظهري يدك أمام الكاميرا لتحدّي ذراع المختبر</p>
+    <span class="badge">⚙️ Engineering Thinking Lab</span>
+    <h1>Welcome Makers!</h1>
+    <p class="subtitle">Connect the Arduino, show your hand, and challenge the lab robot to Rock • Paper • Scissors</p>
   </header>
 
   <section class="controls">
-    <button id="usb">ربط الأردوينو</button>
+    <button id="usb">Connect Arduino</button>
     <div class="status-pill" id="serialStatus">
       <span class="dot"></span>
-      <span>غير متصل</span>
+      <span>Disconnected</span>
     </div>
   </section>
 
-  <section class="cam-card">
+  <section class="cam-card" id="camCard">
     <div class="cam-frame">
       <video id="cam" autoplay playsinline muted></video>
-      <div class="vision-tag" id="visionTag">بانتظار الكاميرا…</div>
+      <div class="vision-tag" id="visionTag">Starting camera…</div>
       <span class="corner tl"></span>
       <span class="corner tr"></span>
       <span class="corner bl"></span>
       <span class="corner br"></span>
     </div>
     <div class="sign-legend">
-      <div class="legend-item">✊ حجر (0)</div>
-      <div class="legend-item">✋ ورقة (1)</div>
-      <div class="legend-item">✌️ مقص (2)</div>
+      <div class="legend-item">✊ Rock (0)</div>
+      <div class="legend-item">✋ Paper (1)</div>
+      <div class="legend-item">✌️ Scissors (2)</div>
     </div>
   </section>
 
   <section class="stage-banner">
-    <div id="msg">جارٍ التحميل…</div>
-    <div class="outcome-pill" id="outcome">جاهز للانطلاق</div>
+    <div id="msg">Loading AI hand tracker…</div>
+    <div class="outcome-pill" id="outcome">Ready to build &amp; play</div>
   </section>
 
-  <section class="scoreboard" aria-label="النتيجة">
+  <section class="scoreboard" aria-label="Scoreboard">
     <div class="score-box robot">
-      <div class="label">الروبوت</div>
+      <div class="label">Robot</div>
       <div class="num" id="scoreRobot">0</div>
     </div>
     <div class="score-box you">
-      <div class="label">أنتِ</div>
+      <div class="label">You</div>
       <div class="num" id="scoreYou">0</div>
     </div>
     <div class="score-box draw">
-      <div class="label">تعادل</div>
+      <div class="label">Draw</div>
       <div class="num" id="scoreDraw">0</div>
     </div>
   </section>
@@ -297,7 +320,7 @@ import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 import { serial as usbSerial } from "https://cdn.jsdelivr.net/npm/web-serial-polyfill@1.0.15/+esm";
 
 const $ = id => document.getElementById(id);
-const NAMES = ["حجر ✊", "ورقة ✋", "مقص ✌️"];
+const NAMES = ["Rock ✊", "Paper ✋", "Scissors ✌️"];
 const STEP_MS = 260;
 const history = [];
 const skill = [0, 0, 0];
@@ -322,8 +345,8 @@ async function init() {
   video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
   await video.play();
   ready = true;
-  $("visionTag").textContent = "الكاميرا جاهزة";
-  $("msg").textContent = "اربطي الأردوينو ثم أظهري يدك";
+  $("visionTag").textContent = "Camera Ready";
+  $("msg").textContent = "Connect Arduino, then show your hand";
 }
 
 function gesture() {
@@ -348,7 +371,10 @@ function guess(k) {
 
 async function play() {
   busy = true;
-  $("visionTag").textContent = "تحريك السيرفو…";
+  $("visionTag").textContent = "Moving Servo…";
+  $("outcome").className = "outcome-pill";
+  $("camCard").classList.remove("win-flash");
+
   const all = [guess(0), guess(1), guess(2)];
   let best = null;
   all.forEach((g, j) => { if (g !== null && (best === null || skill[j] > skill[best])) best = j; });
@@ -358,13 +384,14 @@ async function play() {
   try {
     await writer.write(new TextEncoder().encode(String(robot)));
   } catch (err) {
-    $("msg").textContent = "خطأ إرسال: " + err.message;
-    $("outcome").textContent = "أعيدي ربط الأردوينو";
+    $("msg").textContent = "Serial write error: " + err.message;
+    $("outcome").textContent = "Reconnect Arduino";
+    $("outcome").className = "outcome-pill lose";
     writer = null;
     $("serialStatus").classList.remove("live");
-    $("serialStatus").lastElementChild.textContent = "منقطع";
+    $("serialStatus").lastElementChild.textContent = "Disconnected";
     $("usb").classList.remove("connected");
-    $("usb").textContent = "ربط الأردوينو";
+    $("usb").textContent = "Connect Arduino";
     busy = false;
     return;
   }
@@ -391,25 +418,30 @@ async function play() {
     history.push(you);
     if (robot === you) {
       score.draw++;
-      $("outcome").textContent = "تعادل هندسي! جرّبي جولة أخرى";
+      $("outcome").textContent = "It's a Draw! Try another round";
     } else if (robot === (you + 1) % 3) {
       score.robot++;
-      $("outcome").textContent = "نقطة للروبوت — غيّري النمط!";
+      $("outcome").textContent = "Robot Wins — Switch up your pattern!";
+      $("outcome").className = "outcome-pill lose";
     } else {
       score.you++;
-      $("outcome").textContent = "أحسنتِ! فوز للمهندسة 🎉";
+      $("outcome").textContent = "Nice! You outsmarted the robot 🎉";
+      $("outcome").className = "outcome-pill win";
+      $("camCard").classList.add("win-flash");
+      setTimeout(() => $("camCard").classList.remove("win-flash"), 900);
     }
     renderScores();
-    $("msg").textContent = `أنتِ: ${NAMES[you]} • الروبوت: ${NAMES[robot]}`;
+    $("msg").textContent = `You: ${NAMES[you]}  •  Robot: ${NAMES[robot]}`;
   } else {
-    $("msg").textContent = "الروبوت: " + NAMES[robot];
-    $("outcome").textContent = "لم تظهر اليد بوضوح";
+    $("msg").textContent = "Robot: " + NAMES[robot];
+    $("outcome").textContent = "Hand wasn't clear — try again!";
   }
 
   seen = 0;
   gone = 0;
   armed = false;
-  $("visionTag").textContent = "أبعدي يدك للجولة التالية";
+  $("visionTag").textContent = "Pull hand back for next round";
+  $("camCard").classList.remove("hand-live");
   busy = false;
 }
 
@@ -419,11 +451,12 @@ setInterval(() => {
   const hand = current !== null;
   seen = hand ? seen + 1 : 0;
   gone = hand ? 0 : gone + 1;
+  $("camCard").classList.toggle("hand-live", hand);
   if (gone >= 5) {
     armed = true;
-    $("visionTag").textContent = "بانتظار اليد";
+    $("visionTag").textContent = "Waiting for hand…";
   } else if (hand) {
-    $("visionTag").textContent = `تم رصد: ${NAMES[current]}`;
+    $("visionTag").textContent = `Detected: ${NAMES[current]}`;
   }
   if (seen >= 2 && armed) { armed = false; play(); }
 }, 100);
@@ -435,19 +468,19 @@ $("usb").onclick = async () => {
     await port.open({ baudRate: 9600 });
     writer = port.writable.getWriter();
     lastRobotPos = 0;
-    $("usb").textContent = "متصل ✓";
+    $("usb").textContent = "Connected ✓";
     $("usb").classList.add("connected");
     $("serialStatus").classList.add("live");
-    $("serialStatus").lastElementChild.textContent = "متصل 9600";
-    $("msg").textContent = "جارٍ تجهيز الأردوينو...";
+    $("serialStatus").lastElementChild.textContent = "Connected (9600)";
+    $("msg").textContent = "Preparing Arduino…";
     await sleep(2000);
-    $("msg").textContent = "أظهري يدك لبدء التحدي";
+    $("msg").textContent = "Show your hand to start!";
   } catch (e) {
-    $("msg").textContent = "تعذر الاتصال: " + e.message;
+    $("msg").textContent = "Connection failed: " + e.message;
   }
 };
 
-init().catch(e => $("msg").textContent = "خطأ: " + e.message);
+init().catch(e => $("msg").textContent = "Error: " + e.message);
 </script>
 </body>
 </html>
