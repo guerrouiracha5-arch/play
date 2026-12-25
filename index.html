@@ -3,21 +3,294 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>روبوت حجر ورقة مقص</title>
+<title>مختبر التفكير الهندسي — روبوت حجر ورقة مقص</title>
 <style>
-  body{font-family:sans-serif;background:#111;color:#eee;text-align:center;margin:0;padding:12px}
-  video{width:90%;max-width:420px;transform:scaleX(-1);border-radius:12px}
-  button{font-size:18px;padding:10px 18px;margin:6px;border-radius:8px;cursor:pointer}
-  #msg{font-size:34px;min-height:50px;margin-top:8px}
-  #score{font-size:20px;color:#ccc;margin-top:4px}
+  :root {
+    --bg: #0b1320;
+    --panel: #132033;
+    --panel-2: #192b44;
+    --ink: #f4f7fb;
+    --muted: #9fb2c8;
+    --emerald: #10b981;
+    --gold: #e0a94f;
+    --terracotta: #d97757;
+    --border: rgba(255, 255, 255, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 40%),
+      radial-gradient(circle at 85% 15%, rgba(224, 169, 79, 0.16), transparent 42%),
+      var(--bg);
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+    padding: 18px 14px 32px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .lab-shell {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px 18px;
+    text-align: center;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  h1 {
+    margin: 10px 0 4px;
+    font-size: 24px;
+    letter-spacing: -0.2px;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  button#usb {
+    font-size: 16px;
+    font-weight: 700;
+    padding: 11px 20px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--gold), var(--terracotta));
+    color: #0b1320;
+    box-shadow: 0 6px 18px rgba(217, 119, 87, 0.35);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  button#usb:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  button#usb.connected {
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: #062118;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f59e0b;
+  }
+
+  .status-pill.live .dot { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+
+  .cam-card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  .cam-frame {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #060b13;
+    aspect-ratio: 4 / 3;
+    border: 2px solid rgba(224, 169, 79, 0.28);
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: block;
+  }
+
+  .corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: var(--gold);
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .corner.tl { top: 10px; right: 10px; border-top: 3px solid; border-right: 3px solid; border-top-right-radius: 6px; }
+  .corner.tr { top: 10px; left: 10px; border-top: 3px solid; border-left: 3px solid; border-top-left-radius: 6px; }
+  .corner.bl { bottom: 10px; right: 10px; border-bottom: 3px solid; border-right: 3px solid; border-bottom-right-radius: 6px; }
+  .corner.br { bottom: 10px; left: 10px; border-bottom: 3px solid; border-left: 3px solid; border-bottom-left-radius: 6px; }
+
+  .vision-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(11, 19, 32, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .sign-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .legend-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 6px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .stage-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  #msg {
+    font-size: 26px;
+    font-weight: 800;
+    min-height: 40px;
+    line-height: 1.3;
+  }
+
+  .outcome-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold);
+  }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .score-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .score-box .label { font-size: 13px; color: var(--muted); }
+  .score-box .num { font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .score-box.robot .num { color: var(--terracotta); }
+  .score-box.you .num { color: #34d399; }
+  .score-box.draw .num { color: var(--gold); }
 </style>
 </head>
 <body>
-<button id="usb">ربط الأردوينو</button>
-<br>
-<video id="cam" autoplay playsinline muted></video>
-<div id="msg">جارٍ التحميل…</div>
-<div id="score"></div>
+<main class="lab-shell">
+  <header class="hero">
+    <span class="badge">⚙️ مختبر التفكير الهندسي • مرحباً بالصنّاع</span>
+    <h1>تحدّي حجر • ورقة • مقص</h1>
+    <p class="subtitle">اربط الأردوينو ثم أظهري يدك أمام الكاميرا لتحدّي ذراع المختبر</p>
+  </header>
+
+  <section class="controls">
+    <button id="usb">ربط الأردوينو</button>
+    <div class="status-pill" id="serialStatus">
+      <span class="dot"></span>
+      <span>غير متصل</span>
+    </div>
+  </section>
+
+  <section class="cam-card">
+    <div class="cam-frame">
+      <video id="cam" autoplay playsinline muted></video>
+      <div class="vision-tag" id="visionTag">بانتظار الكاميرا…</div>
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    </div>
+    <div class="sign-legend">
+      <div class="legend-item">✊ حجر (0)</div>
+      <div class="legend-item">✋ ورقة (1)</div>
+      <div class="legend-item">✌️ مقص (2)</div>
+    </div>
+  </section>
+
+  <section class="stage-banner">
+    <div id="msg">جارٍ التحميل…</div>
+    <div class="outcome-pill" id="outcome">جاهز للانطلاق</div>
+  </section>
+
+  <section class="scoreboard" aria-label="النتيجة">
+    <div class="score-box robot">
+      <div class="label">الروبوت</div>
+      <div class="num" id="scoreRobot">0</div>
+    </div>
+    <div class="score-box you">
+      <div class="label">أنتِ</div>
+      <div class="num" id="scoreYou">0</div>
+    </div>
+    <div class="score-box draw">
+      <div class="label">تعادل</div>
+      <div class="num" id="scoreDraw">0</div>
+    </div>
+  </section>
+</main>
 
 <script type="module">
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
@@ -25,7 +298,7 @@ import { serial as usbSerial } from "https://cdn.jsdelivr.net/npm/web-serial-pol
 
 const $ = id => document.getElementById(id);
 const NAMES = ["حجر ✊", "ورقة ✋", "مقص ✌️"];
-const STEP_MS = 260; // يجب أن يطابق STEP_MS في كود الأردوينو
+const STEP_MS = 260;
 const history = [];
 const skill = [0, 0, 0];
 let writer = null, busy = false, ready = false, landmarker;
@@ -33,6 +306,12 @@ let seen = 0, gone = 0, armed = true, lastRobotPos = 0;
 const score = { robot: 0, you: 0, draw: 0 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const video = $("cam");
+
+function renderScores() {
+  $("scoreRobot").textContent = score.robot;
+  $("scoreYou").textContent = score.you;
+  $("scoreDraw").textContent = score.draw;
+}
 
 async function init() {
   const files = await FilesetResolver.forVisionTasks(
@@ -43,6 +322,7 @@ async function init() {
   video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
   await video.play();
   ready = true;
+  $("visionTag").textContent = "الكاميرا جاهزة";
   $("msg").textContent = "اربطي الأردوينو ثم أظهري يدك";
 }
 
@@ -56,7 +336,6 @@ function gesture() {
   return n >= 3 ? 1 : n === 0 ? 0 : null;
 }
 
-// يتوقع حركتك من آخر k حركات
 function guess(k) {
   if (history.length <= k) return null;
   const now = history.slice(history.length - k).join();
@@ -69,24 +348,32 @@ function guess(k) {
 
 async function play() {
   busy = true;
+  $("visionTag").textContent = "تحريك السيرفو…";
   const all = [guess(0), guess(1), guess(2)];
   let best = null;
   all.forEach((g, j) => { if (g !== null && (best === null || skill[j] > skill[best])) best = j; });
   const predicted = best === null ? Math.floor(Math.random() * 3) : all[best];
   const robot = (predicted + 1) % 3;
 
-  // إرسال الأمر للأردوينو أولاً والانتظار حتى يصل
-  await writer.write(new TextEncoder().encode(String(robot)));
+  try {
+    await writer.write(new TextEncoder().encode(String(robot)));
+  } catch (err) {
+    $("msg").textContent = "خطأ إرسال: " + err.message;
+    $("outcome").textContent = "أعيدي ربط الأردوينو";
+    writer = null;
+    $("serialStatus").classList.remove("live");
+    $("serialStatus").lastElementChild.textContent = "منقطع";
+    $("usb").classList.remove("connected");
+    $("usb").textContent = "ربط الأردوينو";
+    busy = false;
+    return;
+  }
 
-  // حساب زمن حركة السيرفو ليتطابق مع الشاشة
   const steps = Math.abs(robot - lastRobotPos);
   const moveTime = steps * STEP_MS;
   lastRobotPos = robot;
-
-  // انتظار انتهاء حركة السيرفو
   await sleep(Math.max(300, moveTime));
 
-  // قراءة حركة يدك
   const votes = [0, 0, 0];
   for (let n = 0; n < 6; n++) {
     const g = gesture();
@@ -94,7 +381,6 @@ async function play() {
     await sleep(40);
   }
 
-  // إظهار النتيجة بعد توقف السيرفو
   if (Math.max(...votes) > 0) {
     const you = votes.indexOf(Math.max(...votes));
     all.forEach((g, j) => {
@@ -103,24 +389,42 @@ async function play() {
       skill[j] = skill[j] * 0.9 + (r === you ? 0 : r === (you + 1) % 3 ? 1 : -1);
     });
     history.push(you);
-    if (robot === you) score.draw++;
-    else if (robot === (you + 1) % 3) score.robot++;
-    else score.you++;
-    $("msg").textContent = `أنتِ: ${NAMES[you]} ، الروبوت: ${NAMES[robot]}`;
-    $("score").textContent = `الروبوت ${score.robot} | أنتِ ${score.you} | تعادل ${score.draw}`;
+    if (robot === you) {
+      score.draw++;
+      $("outcome").textContent = "تعادل هندسي! جرّبي جولة أخرى";
+    } else if (robot === (you + 1) % 3) {
+      score.robot++;
+      $("outcome").textContent = "نقطة للروبوت — غيّري النمط!";
+    } else {
+      score.you++;
+      $("outcome").textContent = "أحسنتِ! فوز للمهندسة 🎉";
+    }
+    renderScores();
+    $("msg").textContent = `أنتِ: ${NAMES[you]} • الروبوت: ${NAMES[robot]}`;
   } else {
     $("msg").textContent = "الروبوت: " + NAMES[robot];
+    $("outcome").textContent = "لم تظهر اليد بوضوح";
   }
+
+  seen = 0;
+  gone = 0;
+  armed = false;
+  $("visionTag").textContent = "أبعدي يدك للجولة التالية";
   busy = false;
 }
 
-// ظهور اليد يبدأ الجولة، وإخفاؤها يسمح بالتالية
 setInterval(() => {
   if (!ready || !writer || busy) return;
-  const hand = gesture() !== null;
+  const current = gesture();
+  const hand = current !== null;
   seen = hand ? seen + 1 : 0;
   gone = hand ? 0 : gone + 1;
-  if (gone >= 5) armed = true;
+  if (gone >= 5) {
+    armed = true;
+    $("visionTag").textContent = "بانتظار اليد";
+  } else if (hand) {
+    $("visionTag").textContent = `تم رصد: ${NAMES[current]}`;
+  }
   if (seen >= 2 && armed) { armed = false; play(); }
 }, 100);
 
@@ -132,9 +436,12 @@ $("usb").onclick = async () => {
     writer = port.writable.getWriter();
     lastRobotPos = 0;
     $("usb").textContent = "متصل ✓";
+    $("usb").classList.add("connected");
+    $("serialStatus").classList.add("live");
+    $("serialStatus").lastElementChild.textContent = "متصل 9600";
     $("msg").textContent = "جارٍ تجهيز الأردوينو...";
-    await sleep(2000); // انتظار إعادة تشغيل الأردوينو عند الاتصال
-    $("msg").textContent = "أظهري يدك";
+    await sleep(2000);
+    $("msg").textContent = "أظهري يدك لبدء التحدي";
   } catch (e) {
     $("msg").textContent = "تعذر الاتصال: " + e.message;
   }
